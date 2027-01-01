@@ -5,11 +5,9 @@ it, and make your own out of it.
 
 ## Playing it
 
-1. Get `playground.zip` from the [latest release](https://github.com/dawsonfrakes/playground/releases/latest), and `garden.zip`, the map it is made for, from
-   [garden](https://github.com/dawsonfrakes/garden/releases/latest).
-2. Open the zips. Drag the folder `playground` into the folder `gamemodes` of the game, and the folder `garden` into `maps`. **Start New Game** in the menu has a button for each of
-   those folders.
-3. Choose both in **Start New Game**.
+**Start New Game** in the menu has a button that installs it, and so does `install dawsonfrakes/playground` in the console. What it needs comes along: its map, the
+[garden](https://github.com/dawsonfrakes/garden), and the crates and barrels, [props](https://github.com/dawsonfrakes/props) and
+[explosives](https://github.com/dawsonfrakes/explosives).
 
 Without the garden it runs on any other map. Only whoever starts the game needs these files. Those who join get everything from there.
 
@@ -24,5 +22,7 @@ Without the garden it runs on any other map. Only whoever starts the game needs 
 
     git clone https://github.com/dawsonfrakes/playground gamemodes/playground
     git clone https://github.com/dawsonfrakes/garden maps/garden
+    git clone https://github.com/dawsonfrakes/props mounts/dawsonfrakes/props
+    git clone https://github.com/dawsonfrakes/explosives mounts/dawsonfrakes/explosives
 
-`gbox.txt` says what this is and that it needs the garden. License: [MIT](LICENSE).
+`gbox.txt` says what this is and what it needs. License: [MIT](LICENSE).

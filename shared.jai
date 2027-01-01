@@ -6,7 +6,7 @@
 //
 
 DEFAULT_MAP  :: "garden";    // from the folder maps/. It runs on any other as well
-MOUNTS       :: string.["core/props", "core/explosives"];    // models and sounds from the folder mounts/
+MOUNTS       :: string.["dawsonfrakes/props", "dawsonfrakes/explosives"];    // crates and barrels, each a package of its own
 COINS_TO_WIN :: 10;
 
 round:        s32;     @Networked
