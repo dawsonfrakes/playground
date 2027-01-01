@@ -18,6 +18,19 @@ remove_entity :: (which: int) {
     forget(which);
 }
 
+// A small ball that shines. `color` is how much light there is one metre away, and the sun is about 4. With `wide` it has a cone of so
+// many radians, that points where `yaw` and `pitch` of the entity say. See lamp in Base_Entity.
+make_lamp :: (position: Vector3, color: Vector3, reach := 10.0, wide := 0.0) -> int {
+    most  := max(color.x, max(color.y, max(color.z, 0.001)));
+    which := make_entity(.SPHERE, position, .{0.2, 0.2, 0.2}, .{color.x/most, color.y/most, color.z/most, 1});
+    if which < 0  return which;
+    e := *entities[which];
+    e.solid = false;
+    e.glow  = 3;
+    e.lamp, e.lamp_reach, e.lamp_wide = color, reach, wide;
+    return which;
+}
+
 // What lies in the way from a point, up to a distance. The number of the entity or -1, and how far it is.
 look_at :: (from: Vector3, way: Vector3, most: float) -> int, float {
     hit := cast_ray(entities, from, way, most, any = true);
@@ -25,8 +38,8 @@ look_at :: (from: Vector3, way: Vector3, most: float) -> int, float {
 }
 
 //
-// Falling, bouncing and resting: boxes that are not turned, against everything solid. For more than that there is
-// @Compute, see the marbles in the playground.
+// Falling, bouncing and resting: a box that is never turned, against everything solid. This is for things that only fly
+// and land, like a grenade or a coin. What tumbles, rolls or hangs on a rope is for move_bodies(), see api/bodies.jai.
 //
 
 Fall :: struct {

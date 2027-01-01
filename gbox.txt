@@ -2,5 +2,5 @@ kind gamemode
 name Playground
 about Collect the coins, throw balls, and build with crates
 license MIT
-version 2
-needs dawsonfrakes/garden 1
+version 3
+needs dawsonfrakes/garden 2

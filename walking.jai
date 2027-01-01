@@ -30,6 +30,7 @@ Walk :: struct {
     air_grip     := 2.0;
     wide         := 0.35;      // half of a body
     step         := 0.35;      // the highest thing to walk up on
+    steep        := 0.7;       // how far up the ground has to point, from 0 to 1, to stand on it. 0.7 is a slope of 45 degrees
     floor_height := 0.0;       // the ground under everything
     through      := -1;        // the number of an entity that is not in the way, such as what the player carries
 }
@@ -60,15 +61,15 @@ walk :: (player: *Player, input: *Input, how: Walk) {
     // Along the ground, and if something is in the way, perhaps on top of it. What does not help is not done.
     was  := player.position;
     move := Vector3.{player.velocity.x*TICK, 0, player.velocity.z*TICK};
-    slide(player, how, move);
+    wall := slide(player, how, move);
     if was_on_ground && player.velocity.y <= 0 && length(was + move - player.position) > 0.005 {
         low := player.position;
         player.position = was;
         if !step_up(player, how, move, length(low - was))  player.position = low;
     }
     gone := player.position - was;
-    if abs(gone.x) < abs(move.x) - 0.005  player.velocity.x = 0;
-    if abs(gone.z) < abs(move.z) - 0.005  player.velocity.z = 0;
+    if wall && abs(gone.x) < abs(move.x) - 0.005  player.velocity.x = 0;
+    if wall && abs(gone.z) < abs(move.z) - 0.005  player.velocity.z = 0;
 
     // Down, or up in a jump. Whoever walks down some steps stays on them, instead of falling from one to the next.
     falls := player.velocity.y <= 0;
@@ -76,9 +77,14 @@ walk :: (player: *Player, input: *Input, how: Walk) {
     if falls && hit.entity < 0 && was_on_ground && player.position.y > how.floor_height {
         air := player.position;
         hit  = go(player, how, .{0, -how.step, 0});
-        if hit.entity < 0 && player.position.y > how.floor_height  player.position = air;    // there is nothing so near
+        if (hit.entity < 0 || hit.normal.y < how.steep) && player.position.y > how.floor_height  player.position = air;    // there is nothing so near
     }
-    if hit.entity >= 0 {
+    if falls && hit.entity >= 0 && hit.normal.y < how.steep {
+        // Too steep to stand on, so down along it
+        left := Vector3.{0, player.velocity.y*TICK*(1 - hit.part), 0};
+        player.velocity -= hit.normal*min(dot(player.velocity, hit.normal), 0);
+        go(player, how, left - hit.normal*dot(left, hit.normal));
+    } else if hit.entity >= 0 {
         player.velocity.y = 0;
         player.on_ground  = falls;
     }
@@ -92,7 +98,7 @@ walk :: (player: *Player, input: *Input, how: Walk) {
 
 HAIR :: 0.001;    // stays free between a body and what it touches, so that the next move is not stopped by it
 
-// What is in the way of a body that goes so far. Things that are turned count as if they were not.
+// What is in the way of a body that goes so far
 in_way :: (player: *Player, how: Walk, way: Vector3) -> Hit {
     size := Vector3.{how.wide*2, player.height, how.wide*2};
     return sweep_box(entities, player.position + Vector3.{0, size.y*0.5, 0}, size, way, how.through);
@@ -107,15 +113,22 @@ go :: (player: *Player, how: Walk, way: Vector3) -> Hit {
     return hit;
 }
 
-// The same, and then on along whatever is in the way
-slide :: (player: *Player, how: Walk, way: Vector3) {
+// The same, and then on along whatever is in the way. True if that was a wall, and not only a slope to walk up.
+slide :: (player: *Player, how: Walk, way: Vector3) -> bool {
     left := way;
+    wall := false;
     for 1..3 {
         hit := go(player, how, left);
-        if hit.entity < 0  return;
+        if hit.entity < 0  return wall;
+        normal := hit.normal;
+        if normal.y < how.steep {
+            wall = true;
+            if normal.y > 0  normal = normalize(Vector3.{normal.x, 0, normal.z});    // nobody gets up on it
+        }
         left  = left*(1 - hit.part);
-        left -= hit.normal*dot(left, hit.normal);
+        left -= normal*dot(left, normal);
     }
+    return wall;
 }
 
 // Lifts a foot, goes on, and puts it down again. Only if there is room above, if that leads further than without it, and if there
@@ -129,7 +142,7 @@ step_up :: (player: *Player, how: Walk, way: Vector3, without: float) -> bool {
     gone := player.position - from;
     gone.y = 0;
     if length(gone) < without + 0.002  return false;
-    return go(player, how, .{0, -lifted, 0}).normal.y > 0.5;
+    return go(player, how, .{0, -lifted, 0}).normal.y >= how.steep;
 }
 
 // Something has come to where the body is, such as a lift or a crate. Out of it by the shortest way, which is hardly ever the one up.
