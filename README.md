@@ -20,6 +20,8 @@ Without the garden it runs on any other map. Only whoever starts the game needs 
 
 ## With git
 
+In `%LOCALAPPDATA%\Gbox`, or in `~/.local/share/Gbox` on Linux:
+
     git clone https://github.com/dawsonfrakes/playground gamemodes/playground
     git clone https://github.com/dawsonfrakes/garden maps/garden
     git clone https://github.com/dawsonfrakes/props mounts/dawsonfrakes/props
