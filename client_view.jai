@@ -25,7 +25,18 @@ client_frame :: () {
 CARRY_FAR :: 3.0;
 carry_far := CARRY_FAR;    // where the grabber holds something, in metres from the eyes
 
-client_input :: (input: *Input) { input.carry = carry_far; }
+// The keys to walk with. Each player can choose others in Options, under Keys.
+CLIENT_KEYS :: string.["MOVE_FORWARD", "W", "MOVE_BACK", "S", "MOVE_LEFT", "A", "MOVE_RIGHT", "D"];
+
+client_input :: (input: *Input) {
+    if key_down("MOVE_FORWARD")  input.ahead += 1;
+    if key_down("MOVE_BACK")     input.ahead -= 1;
+    if key_down("MOVE_RIGHT")    input.right += 1;
+    if key_down("MOVE_LEFT")     input.right -= 1;
+    input.ahead = clamp(input.ahead, -1, 1);
+    input.right = clamp(input.right, -1, 1);
+    input.carry = carry_far;
+}
 
 //
 // The other players. Each is a robot, in the color of that player.
