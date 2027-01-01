@@ -1,0 +1,6 @@
+kind gamemode
+name Playground
+about Collect the coins, throw balls, and build with crates
+license MIT
+version 1
+needs dawsonfrakes/garden 1
